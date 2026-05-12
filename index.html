@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f1e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Daily">
+<title>Daily — One lesson, every day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f5f1e8;
+    --paper-deep: #ede7d8;
+    --ink: #1a1612;
+    --ink-soft: #4a3f33;
+    --ink-faint: #8a7d6a;
+    --bronze: #8b4513;
+    --bronze-soft: #a8612a;
+    --rule: #d4ccb8;
+    --error: #a13226;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 380;
+    font-size: 19px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(139,69,19,0.04) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(139,69,19,0.03) 0%, transparent 50%);
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 1;
+    mix-blend-mode: multiply;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 48px 28px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 56px;
+    animation: fadeIn 0.8s ease-out;
+  }
+
+  .masthead {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-variation-settings: 'opsz' 144, 'SOFT' 100;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    font-style: italic;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+  }
+
+  .date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .settings-btn {
+    background: none;
+    border: none;
+    color: var(--ink-faint);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 4px 0;
+    transition: color 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .settings-btn:hover, .settings-btn:focus-visible {
+    color: var(--bronze);
+    outline: none;
+  }
+
+  .setup {
+    animation: fadeUp 0.8s ease-out 0.1s both;
+    text-align: left;
+    padding-top: 20px;
+  }
+
+  .setup h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-variation-settings: 'opsz' 144, 'SOFT' 50;
+    font-size: clamp(36px, 8vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+
+  .setup h2 em { font-style: italic; font-weight: 300; }
+
+  .setup p {
+    color: var(--ink-soft);
+    margin-bottom: 22px;
+    max-width: 520px;
+  }
+
+  .setup .small {
+    font-size: 15px;
+    color: var(--ink-faint);
+    font-style: italic;
+  }
+
+  .setup a {
+    color: var(--bronze);
+    text-decoration: none;
+    border-bottom: 1px solid var(--bronze);
+  }
+
+  .setup a:hover { color: var(--bronze-soft); border-bottom-color: var(--bronze-soft); }
+
+  .form-row { margin-top: 32px; }
+
+  .form-label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--bronze);
+    margin-bottom: 10px;
+  }
+
+  input[type="password"], input[type="text"], select {
+    width: 100%;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--bronze);
+  }
+
+  select {
+    font-family: 'Newsreader', serif;
+    font-size: 16px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238b4513' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 10px;
+    padding-right: 40px;
+  }
+
+  .btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 2px;
+    padding: 14px 28px;
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:hover, .btn:focus-visible {
+    background: var(--bronze);
+    outline: none;
+  }
+
+  .btn-secondary {
+    background: none;
+    color: var(--ink-soft);
+    padding: 14px 0;
+    margin-left: 8px;
+  }
+
+  .btn-secondary:hover, .btn-secondary:focus-visible {
+    background: none;
+    color: var(--bronze);
+  }
+
+  .btn-danger { color: var(--error); }
+
+  .form-actions {
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+  }
+
+  .lesson { animation: fadeUp 0.8s ease-out 0.1s both; }
+
+  .day-marker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--bronze);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .day-marker::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .lesson h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-variation-settings: 'opsz' 144, 'SOFT' 50;
+    font-size: clamp(40px, 9vw, 64px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    margin-bottom: 18px;
+    color: var(--ink);
+  }
+
+  .lesson h1 .italicize {
+    font-style: italic;
+    font-weight: 300;
+    font-variation-settings: 'opsz' 144, 'SOFT' 100;
+  }
+
+  .source {
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink-faint);
+    margin-bottom: 48px;
+    padding-left: 14px;
+    border-left: 2px solid var(--bronze);
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--bronze);
+    margin-bottom: 14px;
+    margin-top: 40px;
+  }
+
+  .section-label:first-of-type { margin-top: 0; }
+
+  .concept p, .action-content p {
+    margin-bottom: 18px;
+    color: var(--ink-soft);
+  }
+
+  .concept p:first-child::first-line {
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
+  }
+
+  .concept p strong, .action-content p strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .concept p em, .action-content p em {
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .action {
+    margin-top: 48px;
+    padding: 32px 28px;
+    background: var(--paper-deep);
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .action::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 60px;
+    height: 2px;
+    background: var(--bronze);
+  }
+
+  .action .section-label {
+    margin-top: 0;
+    margin-bottom: 12px;
+  }
+
+  .action-content ul {
+    list-style: none;
+    padding-left: 0;
+    margin-top: 14px;
+  }
+
+  .action-content li {
+    padding: 8px 0 8px 22px;
+    position: relative;
+    color: var(--ink-soft);
+  }
+
+  .action-content li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--bronze);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 80px 0;
+    animation: fadeIn 0.4s ease-out;
+  }
+
+  .loading-text {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 22px;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+  }
+
+  .loading-dots span {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin: 0 3px;
+    background: var(--bronze);
+    border-radius: 50%;
+    animation: pulse 1.4s infinite ease-in-out both;
+  }
+
+  .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+  .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+  @keyframes pulse {
+    0%, 80%, 100% { transform: scale(0.5); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  .error-box {
+    background: var(--paper-deep);
+    border-left: 3px solid var(--error);
+    padding: 24px 28px;
+    margin: 40px 0;
+    border-radius: 2px;
+  }
+
+  .error-box h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 20px;
+    color: var(--error);
+    margin-bottom: 10px;
+  }
+
+  .error-box p {
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+  }
+
+  .error-box .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn-small {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 2px;
+    padding: 10px 18px;
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+    font-size: 14px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-small:hover { background: var(--bronze); }
+
+  nav {
+    margin-top: 64px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    animation: fadeUp 0.8s ease-out 0.3s both;
+  }
+
+  nav button {
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 8px 4px;
+    transition: color 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  nav button:hover, nav button:focus-visible {
+    color: var(--bronze);
+    outline: none;
+  }
+
+  nav button:disabled {
+    color: var(--ink-faint);
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .nav-center {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .regenerate {
+    display: block;
+    text-align: center;
+    margin-top: 16px;
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--bronze);
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    padding: 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .regenerate:hover { text-decoration: underline; }
+
+  footer {
+    margin-top: 72px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+    text-align: center;
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-faint);
+    line-height: 1.7;
+    animation: fadeUp 0.8s ease-out 0.4s both;
+  }
+
+  footer .quote {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 18px;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 22, 18, 0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  .modal-overlay.visible { display: flex; }
+
+  .modal {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    max-width: 480px;
+    width: 100%;
+    padding: 36px 32px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: fadeUp 0.3s ease-out;
+    position: relative;
+  }
+
+  .modal h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-variation-settings: 'opsz' 144, 'SOFT' 50;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  .modal .modal-desc {
+    color: var(--ink-faint);
+    font-style: italic;
+    font-size: 15px;
+    margin-bottom: 24px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    background: none;
+    border: none;
+    color: var(--ink-faint);
+    font-size: 24px;
+    cursor: pointer;
+    line-height: 1;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .modal-close:hover { color: var(--ink); }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 480px) {
+    .container { padding: 32px 22px 60px; }
+    header { margin-bottom: 40px; }
+    .action { padding: 24px 20px; margin-left: -4px; margin-right: -4px; }
+    body { font-size: 18px; }
+    .modal { padding: 28px 22px; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #1a1612;
+      --paper-deep: #221d18;
+      --ink: #f0e8d8;
+      --ink-soft: #d4c9b5;
+      --ink-faint: #8a7d6a;
+      --bronze: #c8855a;
+      --bronze-soft: #d49a72;
+      --rule: #3a3128;
+      --error: #d97560;
+    }
+    body::before { mix-blend-mode: screen; opacity: 0.3; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="masthead">Daily</div>
+    <div class="header-right">
+      <div class="date" id="date"></div>
+      <button class="settings-btn" id="settingsBtn" aria-label="Settings">settings</button>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <footer id="footer" class="hidden">
+    <div class="quote" id="quote"></div>
+    <div>one lesson, one action, one day at a time</div>
+  </footer>
+</div>
+
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+    <h3>Settings</h3>
+    <p class="modal-desc">Your key stays in this browser only.</p>
+
+    <div class="form-row">
+      <label class="form-label" for="apiKeyInput">Anthropic API key</label>
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="form-row">
+      <label class="form-label" for="modelSelect">Model</label>
+      <select id="modelSelect">
+        <option value="claude-sonnet-4-6">Claude Sonnet 4.6 (recommended)</option>
+        <option value="claude-opus-4-7">Claude Opus 4.7 (highest quality)</option>
+        <option value="claude-opus-4-6">Claude Opus 4.6</option>
+        <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 (fastest)</option>
+      </select>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn" id="saveSettings">Save</button>
+      <button class="btn btn-secondary btn-danger" id="clearKey">Clear key</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE = {
+  apiKey: 'daily_claude_api_key',
+  model: 'daily_claude_model',
+  lessons: 'daily_lessons_cache'
+};
+
+const DEFAULT_MODEL = 'claude-sonnet-4-6';
+
+const BOOKS = [
+  "Atomic Habits — James Clear",
+  "The 7 Habits of Highly Effective People — Stephen Covey",
+  "The 5 AM Club — Robin Sharma",
+  "13 Things Mentally Strong People Don't Do — Amy Morin",
+  "The Power of Habit — Charles Duhigg",
+  "The Sleep Solution — W. Chris Winter",
+  "Make Your Bed — Admiral William McRaven",
+  "12 Rules for Life — Jordan Peterson",
+  "The Subtle Art of Not Giving a F*ck — Mark Manson",
+  "Talking to Strangers — Malcolm Gladwell",
+  "Rich Dad Poor Dad — Robert Kiyosaki",
+  "The 4-Hour Body — Tim Ferriss",
+  "The 48 Laws of Power — Robert Greene",
+  "The 80/20 Principle — Richard Koch",
+  "Quiet: The Power of Introverts — Susan Cain",
+  "Leaders Eat Last — Simon Sinek",
+  "Never Get a Real Job — Scott Gerber"
+];
+
+const QUOTES = [
+  "Habits are the compound interest of self-improvement.",
+  "You do not rise to the level of your goals. You fall to the level of your systems.",
+  "Between stimulus and response, there is a space.",
+  "A wishbone without a backbone doesn't get you very far.",
+  "What you do every day matters more than what you do once in a while.",
+  "Discipline is choosing what you want most over what you want now.",
+  "Small habits don't add up. They compound."
+];
+
+const getKey = () => localStorage.getItem(STORAGE.apiKey) || '';
+const setKey = (v) => localStorage.setItem(STORAGE.apiKey, v);
+const clearKey = () => localStorage.removeItem(STORAGE.apiKey);
+const getModel = () => localStorage.getItem(STORAGE.model) || DEFAULT_MODEL;
+const setModel = (v) => localStorage.setItem(STORAGE.model, v);
+
+function getCache() {
+  try { return JSON.parse(localStorage.getItem(STORAGE.lessons)) || {}; }
+  catch { return {}; }
+}
+
+function setCacheEntry(dateStr, lesson) {
+  const c = getCache();
+  c[dateStr] = lesson;
+  localStorage.setItem(STORAGE.lessons, JSON.stringify(c));
+}
+
+function removeCacheEntry(dateStr) {
+  const c = getCache();
+  delete c[dateStr];
+  localStorage.setItem(STORAGE.lessons, JSON.stringify(c));
+}
+
+function dateKey(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+
+function styleTitle(title) {
+  const words = title.split(' ');
+  if (words.length <= 2) return title;
+  const breakPoint = words.length - Math.min(2, Math.floor(words.length / 2));
+  const start = words.slice(0, breakPoint).join(' ');
+  const end = words.slice(breakPoint).join(' ');
+  return `${start} <span class="italicize">${end}</span>`;
+}
+
+async function generateLesson() {
+  const apiKey = getKey();
+  if (!apiKey) throw { code: 'NO_KEY', message: 'No API key set.' };
+
+  const cache = getCache();
+  const recentEntries = Object.entries(cache)
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .slice(0, 10);
+  const recentTitles = recentEntries.map(([_, l]) => l.title);
+  const recentSources = recentEntries.slice(0, 4).map(([_, l]) => l.source);
+
+  const prompt = `You are composing a single daily personal-development lesson for someone working through a library of books on habits, mindset, and self-improvement. The available books are:
+
+${BOOKS.map(b => `- ${b}`).join('\n')}
+
+Pick ONE specific idea from ONE of these books and craft a "medium depth" lesson — roughly 300-450 words total. The lesson must have a real concept (not vague platitudes) and a specific, doable action for today.
+
+${recentTitles.length ? `AVOID these recent topics (different ideas, ideally different books too): ${recentTitles.join('; ')}.` : ''}
+${recentSources.length ? `Especially avoid these books that were used recently: ${recentSources.join('; ')}.` : ''}
+
+Tone: direct, grounded, no fluff, no "in today's fast-paced world" openings, no exclamation marks, no hashtags. Sound like a thoughtful friend who's read the book, not a self-help influencer. Vary sentence length. Use specific examples or numbers where they exist in the source.
+
+Return ONLY a valid JSON object — no markdown fences, no preamble, no explanation. Structure:
+
+{
+  "title": "Short evocative title, 2-5 words",
+  "source": "Book Title — Author Name",
+  "concept": "HTML with <p> tags. May use <strong> for key terms and <em> for emphasis. 2-3 paragraphs. The concept explained clearly with a concrete example or principle.",
+  "action": "HTML with <p> tags. May use <ul><li> for short lists. One specific action the reader can take TODAY. Concrete and small. Not 'reflect on...' — actually doable."
+}`;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({
+      model: getModel(),
+      max_tokens: 2000,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+
+  if (!response.ok) {
+    let errMsg = `API error (${response.status})`;
+    try {
+      const err = await response.json();
+      errMsg = err.error?.message || errMsg;
+    } catch {}
+    const code = response.status === 401 ? 'BAD_KEY' :
+                 response.status === 429 ? 'RATE_LIMIT' :
+                 response.status >= 500 ? 'SERVER' : 'API';
+    throw { code, message: errMsg, status: response.status };
+  }
+
+  const data = await response.json();
+  const textBlock = data.content.find(b => b.type === 'text');
+  if (!textBlock) throw { code: 'PARSE', message: 'No text in response.' };
+
+  let raw = textBlock.text.trim();
+  raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+
+  let lesson;
+  try { lesson = JSON.parse(raw); }
+  catch (e) { throw { code: 'PARSE', message: 'Could not parse response as JSON.' }; }
+
+  if (!lesson.title || !lesson.source || !lesson.concept || !lesson.action) {
+    throw { code: 'PARSE', message: 'Response missing required fields.' };
+  }
+  return lesson;
+}
+
+let currentOffset = 0;
+
+function getCurrentDate() {
+  const d = new Date();
+  d.setDate(d.getDate() + currentOffset);
+  return d;
+}
+
+function render() {
+  const main = document.getElementById('main');
+  const footer = document.getElementById('footer');
+  const date = getCurrentDate();
+  document.getElementById('date').textContent = formatDate(date);
+
+  if (!getKey()) {
+    renderSetup(main);
+    footer.classList.add('hidden');
+    return;
+  }
+
+  const cache = getCache();
+  const key = dateKey(date);
+  if (cache[key]) {
+    renderLesson(main, cache[key], date);
+    footer.classList.remove('hidden');
+    document.getElementById('quote').textContent =
+      `"${QUOTES[Math.floor(Math.random() * QUOTES.length)]}"`;
+  } else if (currentOffset === 0) {
+    renderLoading(main);
+    footer.classList.add('hidden');
+    generateLesson()
+      .then(lesson => {
+        setCacheEntry(key, lesson);
+        renderLesson(main, lesson, date);
+        footer.classList.remove('hidden');
+        document.getElementById('quote').textContent =
+          `"${QUOTES[Math.floor(Math.random() * QUOTES.length)]}"`;
+      })
+      .catch(err => renderError(main, err));
+  } else {
+    renderMissing(main, date, key);
+    footer.classList.add('hidden');
+  }
+}
+
+function renderSetup(el) {
+  el.innerHTML = `
+    <div class="setup">
+      <h2>One lesson.<br>Every <em>day</em>.</h2>
+      <p>This page generates a fresh personal-development lesson each day, drawn from a library of books on habits, mindset, and growth. Each lesson is composed by Claude using your own API key.</p>
+      <p class="small">You'll need an Anthropic API key. Get one at <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>. The key stays in this browser — it's never sent anywhere except directly to Anthropic.</p>
+
+      <div class="form-row">
+        <label class="form-label" for="setupKey">Anthropic API key</label>
+        <input type="password" id="setupKey" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="form-row">
+        <label class="form-label" for="setupModel">Model</label>
+        <select id="setupModel">
+          <option value="claude-sonnet-4-6">Claude Sonnet 4.6 (recommended)</option>
+          <option value="claude-opus-4-7">Claude Opus 4.7 (highest quality)</option>
+          <option value="claude-opus-4-6">Claude Opus 4.6</option>
+          <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 (fastest)</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn" id="setupSave">Begin</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('setupSave').addEventListener('click', () => {
+    const k = document.getElementById('setupKey').value.trim();
+    const m = document.getElementById('setupModel').value;
+    if (!k) {
+      document.getElementById('setupKey').focus();
+      return;
+    }
+    setKey(k);
+    setModel(m);
+    render();
+  });
+  document.getElementById('setupKey').addEventListener('keypress', e => {
+    if (e.key === 'Enter') document.getElementById('setupSave').click();
+  });
+}
+
+function renderLoading(el) {
+  el.innerHTML = `
+    <div class="loading">
+      <div class="loading-text">composing today's lesson</div>
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+    </div>
+  `;
+}
+
+function renderError(el, err) {
+  const isBadKey = err.code === 'BAD_KEY';
+  el.innerHTML = `
+    <div class="error-box">
+      <h3>${isBadKey ? 'Invalid API key' : 'Could not generate lesson'}</h3>
+      <p>${err.message || 'Unknown error.'}</p>
+      <div class="btn-row">
+        <button class="btn-small" id="retryBtn">Retry</button>
+        ${isBadKey ? '<button class="btn-small" id="openSettingsBtn">Update key</button>' : ''}
+      </div>
+    </div>
+    ${renderNavHTML()}
+  `;
+  document.getElementById('retryBtn').addEventListener('click', render);
+  if (isBadKey) {
+    document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+  }
+  attachNavHandlers();
+}
+
+function renderMissing(el, date, key) {
+  el.innerHTML = `
+    <div class="setup" style="padding-top:40px;">
+      <h2 style="font-size: clamp(28px, 6vw, 38px); margin-bottom: 16px;">No lesson <em>on this day</em></h2>
+      <p>You didn't open the app on ${formatDate(date)}.</p>
+      <div class="form-actions">
+        <button class="btn" id="generateMissing">Compose one anyway</button>
+      </div>
+    </div>
+    ${renderNavHTML()}
+  `;
+  document.getElementById('generateMissing').addEventListener('click', () => {
+    renderLoading(document.getElementById('main'));
+    generateLesson()
+      .then(lesson => {
+        setCacheEntry(key, lesson);
+        render();
+      })
+      .catch(err => renderError(document.getElementById('main'), err));
+  });
+  attachNavHandlers();
+}
+
+function renderLesson(el, lesson, date) {
+  el.innerHTML = `
+    <div class="lesson">
+      <div class="day-marker">${formatDate(date)}</div>
+      <h1>${styleTitle(lesson.title)}</h1>
+      <div class="source">${lesson.source}</div>
+      <div class="section-label">The concept</div>
+      <div class="concept">${lesson.concept}</div>
+      <div class="action">
+        <div class="section-label">Today's action</div>
+        <div class="action-content">${lesson.action}</div>
+      </div>
+    </div>
+    ${renderNavHTML()}
+    ${currentOffset === 0 ? '<button class="regenerate" id="regenBtn">compose a different lesson</button>' : ''}
+  `;
+  attachNavHandlers();
+  const regen = document.getElementById('regenBtn');
+  if (regen) {
+    regen.addEventListener('click', () => {
+      const k = dateKey(getCurrentDate());
+      removeCacheEntry(k);
+      render();
+    });
+  }
+}
+
+function renderNavHTML() {
+  let centerText;
+  if (currentOffset === 0) centerText = 'today';
+  else if (currentOffset === -1) centerText = 'yesterday';
+  else if (currentOffset === 1) centerText = 'tomorrow';
+  else if (currentOffset < 0) centerText = `${Math.abs(currentOffset)} days ago`;
+  else centerText = `in ${currentOffset} days`;
+
+  return `
+    <nav>
+      <button id="prevBtn">← previous</button>
+      <span class="nav-center">${centerText}</span>
+      <button id="nextBtn" ${currentOffset >= 0 ? 'disabled' : ''}>next →</button>
+    </nav>
+  `;
+}
+
+function attachNavHandlers() {
+  const prev = document.getElementById('prevBtn');
+  const next = document.getElementById('nextBtn');
+  if (prev) prev.addEventListener('click', () => { currentOffset--; render(); window.scrollTo({top:0, behavior:'smooth'}); });
+  if (next) next.addEventListener('click', () => {
+    if (currentOffset < 0) { currentOffset++; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+  });
+}
+
+function openSettings() {
+  document.getElementById('apiKeyInput').value = getKey();
+  document.getElementById('modelSelect').value = getModel();
+  document.getElementById('settingsModal').classList.add('visible');
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('visible');
+}
+
+document.getElementById('settingsBtn').addEventListener('click', openSettings);
+document.getElementById('modalClose').addEventListener('click', closeSettings);
+document.getElementById('settingsModal').addEventListener('click', e => {
+  if (e.target.id === 'settingsModal') closeSettings();
+});
+
+document.getElementById('saveSettings').addEventListener('click', () => {
+  const k = document.getElementById('apiKeyInput').value.trim();
+  const m = document.getElementById('modelSelect').value;
+  if (k) setKey(k);
+  setModel(m);
+  closeSettings();
+  render();
+});
+
+document.getElementById('clearKey').addEventListener('click', () => {
+  if (confirm('Remove your API key from this browser?')) {
+    clearKey();
+    closeSettings();
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
