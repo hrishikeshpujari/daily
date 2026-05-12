@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Daily">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Daily — One lesson, every day</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +37,15 @@
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+
+  body.modal-open {
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
   }
 
   body {
@@ -107,9 +118,11 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
     cursor: pointer;
-    padding: 4px 0;
+    padding: 12px 4px 12px 16px;
+    margin: -12px -4px -12px 0;
     transition: color 0.2s;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
 
   .settings-btn:hover, .settings-btn:focus-visible {
@@ -172,11 +185,13 @@
     background: var(--paper-deep);
     border: 1px solid var(--rule);
     border-radius: 2px;
-    padding: 14px 16px;
+    padding: 16px 16px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 14px;
+    font-size: 16px;
     color: var(--ink);
     transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
   }
 
   input:focus, select:focus {
@@ -186,8 +201,9 @@
 
   select {
     font-family: 'Newsreader', serif;
-    font-size: 16px;
+    font-size: 17px;
     appearance: none;
+    -webkit-appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238b4513' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 16px center;
@@ -200,13 +216,15 @@
     color: var(--paper);
     border: none;
     border-radius: 2px;
-    padding: 14px 28px;
+    padding: 16px 28px;
     font-family: 'Newsreader', serif;
     font-style: italic;
-    font-size: 16px;
+    font-size: 17px;
     cursor: pointer;
     transition: background 0.2s;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 48px;
   }
 
   .btn:hover, .btn:focus-visible {
@@ -423,12 +441,14 @@
     color: var(--paper);
     border: none;
     border-radius: 2px;
-    padding: 10px 18px;
+    padding: 12px 20px;
     font-family: 'Newsreader', serif;
     font-style: italic;
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 44px;
   }
 
   .btn-small:hover { background: var(--bronze); }
@@ -452,9 +472,12 @@
     font-style: italic;
     font-size: 16px;
     cursor: pointer;
-    padding: 8px 4px;
+    padding: 14px 12px;
+    margin: -14px -12px;
     transition: color 0.2s;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 44px;
   }
 
   nav button:hover, nav button:focus-visible {
@@ -482,14 +505,16 @@
     margin-top: 16px;
     font-family: 'Newsreader', serif;
     font-style: italic;
-    font-size: 14px;
+    font-size: 15px;
     color: var(--bronze);
     background: none;
     border: none;
     cursor: pointer;
     width: 100%;
-    padding: 8px;
+    padding: 16px 8px;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 48px;
   }
 
   .regenerate:hover { text-decoration: underline; }
@@ -563,15 +588,21 @@
 
   .modal-close {
     position: absolute;
-    top: 20px;
-    right: 24px;
+    top: 8px;
+    right: 12px;
     background: none;
     border: none;
     color: var(--ink-faint);
-    font-size: 24px;
+    font-size: 28px;
     cursor: pointer;
     line-height: 1;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .modal-close:hover { color: var(--ink); }
@@ -584,12 +615,84 @@
 
   .hidden { display: none !important; }
 
+  /* Tablet and below: bottom sheet modal */
+  @media (max-width: 600px) {
+    .modal-overlay {
+      align-items: flex-end;
+      padding: 0;
+    }
+    .modal {
+      max-width: 100%;
+      width: 100%;
+      border-radius: 16px 16px 0 0;
+      border-bottom: none;
+      max-height: 92vh;
+      max-height: 92dvh;
+      padding: 36px 24px max(28px, env(safe-area-inset-bottom));
+      animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 4px;
+      background: var(--rule);
+      border-radius: 2px;
+    }
+    .modal h3 { margin-top: 8px; }
+    .modal-close {
+      top: 4px;
+      right: 8px;
+    }
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  /* Phone */
   @media (max-width: 480px) {
-    .container { padding: 32px 22px 60px; }
-    header { margin-bottom: 40px; }
-    .action { padding: 24px 20px; margin-left: -4px; margin-right: -4px; }
-    body { font-size: 18px; }
-    .modal { padding: 28px 22px; }
+    .container { padding: 28px 22px 60px; }
+    header {
+      margin-bottom: 36px;
+      padding-bottom: 18px;
+      gap: 12px;
+    }
+    .masthead { font-size: 20px; }
+    .header-right { gap: 4px; }
+    .date { font-size: 10px; letter-spacing: 0.1em; }
+    .settings-btn { font-size: 10px; letter-spacing: 0.1em; }
+    body { font-size: 18px; line-height: 1.6; }
+    .lesson h1 { letter-spacing: -0.04em; line-height: 1.04; }
+    .source { font-size: 15px; margin-bottom: 36px; }
+    .action {
+      padding: 24px 22px;
+      margin-top: 36px;
+    }
+    .day-marker { margin-bottom: 16px; }
+    nav { margin-top: 48px; padding-top: 24px; }
+    footer { margin-top: 52px; padding-top: 24px; }
+    /* Full-width primary buttons on phone */
+    .setup .btn { width: 100%; }
+    .form-actions { flex-direction: column; align-items: stretch; }
+    .form-actions .btn-secondary {
+      margin-left: 0;
+      margin-top: 8px;
+      text-align: center;
+      padding: 14px 0;
+    }
+    .error-box .btn-row .btn-small { flex: 1; }
+  }
+
+  /* Very small phones */
+  @media (max-width: 360px) {
+    .container { padding: 24px 18px 56px; }
+    .date { display: none; }
+    .action { padding: 22px 18px; }
   }
 
   @media (prefers-color-scheme: dark) {
@@ -897,6 +1000,10 @@ function renderSetup(el) {
   document.getElementById('setupKey').addEventListener('keypress', e => {
     if (e.key === 'Enter') document.getElementById('setupSave').click();
   });
+  // Auto-focus on desktop only — avoid surprising mobile keyboard pop-up
+  if (window.matchMedia && !window.matchMedia('(max-width: 600px)').matches) {
+    setTimeout(() => document.getElementById('setupKey').focus(), 100);
+  }
 }
 
 function renderLoading(el) {
@@ -1008,10 +1115,12 @@ function openSettings() {
   document.getElementById('apiKeyInput').value = getKey();
   document.getElementById('modelSelect').value = getModel();
   document.getElementById('settingsModal').classList.add('visible');
+  document.body.classList.add('modal-open');
 }
 
 function closeSettings() {
   document.getElementById('settingsModal').classList.remove('visible');
+  document.body.classList.remove('modal-open');
 }
 
 document.getElementById('settingsBtn').addEventListener('click', openSettings);
@@ -1034,6 +1143,13 @@ document.getElementById('clearKey').addEventListener('click', () => {
     clearKey();
     closeSettings();
     render();
+  }
+});
+
+// Escape key closes modal
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('settingsModal').classList.contains('visible')) {
+    closeSettings();
   }
 });
 
