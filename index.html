@@ -28,23 +28,28 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  html, body {
+  html {
     background: var(--paper);
+  }
+
+  html, body {
     color: var(--ink);
     font-family: 'Newsreader', Georgia, serif;
     font-weight: 380;
     font-size: 19px;
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-    overscroll-behavior-y: contain;
-    -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
   }
 
+  body {
+    background: var(--paper);
+  }
+
+  /* Body scroll lock for modal — position is set via JS to preserve scroll */
   body.modal-open {
     overflow: hidden;
-    position: fixed;
     width: 100%;
   }
 
@@ -923,6 +928,16 @@ function getCurrentDate() {
 }
 
 function render() {
+  // Defensive: ensure body is never stuck in locked state
+  if (document.body.classList.contains('modal-open') &&
+      !document.getElementById('settingsModal').classList.contains('visible')) {
+    document.body.classList.remove('modal-open');
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+  }
+
   const main = document.getElementById('main');
   const footer = document.getElementById('footer');
   const date = getCurrentDate();
@@ -1111,16 +1126,30 @@ function attachNavHandlers() {
   });
 }
 
+let savedScrollY = 0;
+
 function openSettings() {
   document.getElementById('apiKeyInput').value = getKey();
   document.getElementById('modelSelect').value = getModel();
-  document.getElementById('settingsModal').classList.add('visible');
+  // Save scroll position and lock body
+  savedScrollY = window.scrollY || window.pageYOffset || 0;
+  document.body.style.position = 'fixed';
+  document.body.style.top = `-${savedScrollY}px`;
+  document.body.style.left = '0';
+  document.body.style.right = '0';
   document.body.classList.add('modal-open');
+  document.getElementById('settingsModal').classList.add('visible');
 }
 
 function closeSettings() {
   document.getElementById('settingsModal').classList.remove('visible');
+  // Unlock body and restore scroll position
   document.body.classList.remove('modal-open');
+  document.body.style.position = '';
+  document.body.style.top = '';
+  document.body.style.left = '';
+  document.body.style.right = '';
+  window.scrollTo(0, savedScrollY);
 }
 
 document.getElementById('settingsBtn').addEventListener('click', openSettings);
@@ -1150,6 +1179,17 @@ document.getElementById('clearKey').addEventListener('click', () => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.getElementById('settingsModal').classList.contains('visible')) {
     closeSettings();
+  }
+});
+
+// Safety net: on bfcache restore (back/forward navigation), ensure no stuck state
+window.addEventListener('pageshow', () => {
+  if (!document.getElementById('settingsModal').classList.contains('visible')) {
+    document.body.classList.remove('modal-open');
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
   }
 });
 
